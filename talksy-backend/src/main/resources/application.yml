@@ -1,0 +1,81 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: talksy-backend
+  config:
+    import: optional:classpath:application-local.yml
+
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:talksy_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:MYSQL}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: TalksyHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+talksy:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  jwt:
+    # Read from environment variable — NEVER hardcode a production secret here.
+    # Generate with: [Convert]::ToBase64String((1..48 | ForEach-Object { [byte](Get-Random -Max 256) }))
+    secret: ${JWT_SECRET:dGVzdC1vbmx5LXNlY3JldC10aGlzLWlzLTY0LWJ5dGVzLWxvbmctZm9yLXRlc3RpbmctcHVycG9zZXMtb25seQ==}
+    access-token-expiry-seconds: 900       # 15 minutes
+    issuer: talksy-backend
+  refresh-token:
+    expiry-days: 7
+    cookie-secure: ${REFRESH_COOKIE_SECURE:false}  # set to true in production (HTTPS)
+  media:
+    storage-dir: ${MEDIA_STORAGE_DIR:./media_storage}
+    max-file-size-mb: ${MEDIA_MAX_FILE_SIZE_MB:500}
+    url-import:
+      allow-http: ${MEDIA_URL_IMPORT_ALLOW_HTTP:false}
+      allow-private-addresses: ${MEDIA_URL_IMPORT_ALLOW_PRIVATE_ADDRESSES:false}
+      connect-timeout-ms: ${MEDIA_URL_IMPORT_CONNECT_TIMEOUT_MS:10000}
+      read-timeout-ms: ${MEDIA_URL_IMPORT_READ_TIMEOUT_MS:60000}
+  transcriber:
+    url: ${TRANSCRIBER_URL:http://127.0.0.1:8085}
+    token: ${TRANSCRIBER_SECRET_TOKEN:talksy-internal-transcription-secret}
+
+groq:
+  api:
+    key: ${GROQ_API_KEY:}
+  model: ${GROQ_MODEL:openai/gpt-oss-20b}
+
+logging:
+  level:
+    root: INFO
+    com.talksy: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.flywaydb: INFO
+
+

@@ -1,0 +1,36 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+cookies.txt
+
+# Local databases, archives, and scratch files
+*.zip
+talksy_db_backup_*.sql
+*.sql.gz
+screenshot_*.png
+verify-browser.cjs
+
+# Runtime media and build artifacts
+media_storage/
+talksy-backend/media_storage/
+talksy-backend/target/
+talksy-app/node_modules/
+talksy-app/dist/
+talksy-app/dist-ssr/
+talksy-transcriber/venv/
+talksy-transcriber/models/
+talksy-transcriber/tmp/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
